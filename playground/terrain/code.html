@@ -25,11 +25,11 @@
 		new maplibregl.Map({
 			container: 'map',
 			style: await VersaTilesStyle.inlineSources(style), // resolve the tile URLs
-			center: [7.6586, 45.9763], // Matterhorn
-			zoom: 12.2,
-			pitch: 75, // tilt the camera towards the horizon
-			bearing: 215, // look south-west, the classic view from Zermatt
-			maxPitch: 85, // MapLibre stops tilting at 60° by default
+			center: [7.31, 45.73],
+			zoom: 10.5,
+			pitch: 70, // tilt the camera towards the horizon
+			bearing: 250, // look south-west
+			maxPitch: 75, // MapLibre stops tilting at 60° by default
 		});
 	</script>
 </body>
