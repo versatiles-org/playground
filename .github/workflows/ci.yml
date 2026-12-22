@@ -32,11 +32,14 @@ env:
 jobs:
   build:
     name: Check, test and build
-    # Puppeteer's Chrome cannot launch on ubuntu-latest: Ubuntu 24.04 blocks
-    # unprivileged user namespaces via AppArmor, so Chrome finds "no usable sandbox".
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     steps:
+      # Ubuntu blocks unprivileged user namespaces via AppArmor, so Puppeteer's
+      # Chrome would find "no usable sandbox". Lifting that keeps the sandbox on.
+      - name: Allow Chrome's sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Checkout repository
         uses: actions/checkout@v7
 

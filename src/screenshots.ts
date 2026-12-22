@@ -1,13 +1,9 @@
 import * as fs from 'node:fs';
 import toc from '../playground/toc.ts';
 import server, { url } from './dev.ts';
-import { trackNetwork, waitForMapRendered } from './lib/browser.ts';
-import puppeteer from 'puppeteer';
+import { launchBrowser, trackNetwork, waitForMapRendered } from './lib/browser.ts';
 
-const browser = await puppeteer.launch({
-	headless: true,
-	defaultViewport: { width: 1800, height: 1000, deviceScaleFactor: 1 },
-});
+const browser = await launchBrowser({ width: 1800, height: 1000, deviceScaleFactor: 1 });
 
 try {
 	for (const entry of toc) {

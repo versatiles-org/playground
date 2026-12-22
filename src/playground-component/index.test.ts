@@ -1,8 +1,8 @@
 import * as assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import server, { url } from '../dev.ts';
-import { previewFrame } from '../lib/browser.ts';
-import puppeteer, { type Browser, type Page } from 'puppeteer';
+import { launchBrowser, previewFrame } from '../lib/browser.ts';
+import type { Browser, Page } from 'puppeteer';
 
 /**
  * Tests the live editor itself, which the example smoke test never touches: it
@@ -30,10 +30,7 @@ async function previewWasReplaced(): Promise<boolean> {
 }
 
 before(async () => {
-	browser = await puppeteer.launch({
-		headless: true,
-		defaultViewport: { width: 1200, height: 900 },
-	});
+	browser = await launchBrowser({ width: 1200, height: 900 });
 	page = await browser.newPage();
 	page.setDefaultTimeout(20_000);
 	await page.goto(`${url}/${EXAMPLE}/`, { waitUntil: 'domcontentloaded' });

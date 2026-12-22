@@ -1,9 +1,24 @@
 import { createHash } from 'node:crypto';
 import { PNG } from 'pngjs';
-import type { Frame, Page } from 'puppeteer';
+import puppeteer, { type Browser, type Frame, type Page, type Viewport } from 'puppeteer';
 
 const IFRAME_SELECTOR = '.vp-playground iframe.vp-preview';
 const CANVAS_SELECTOR = '.maplibregl-canvas';
+
+/**
+ * Starts the headless browser for the tests and the screenshots.
+ *
+ * MapLibre needs WebGL2, and the Linux CI runners have no GPU. Chrome can render
+ * WebGL in software there, but only when asked to. The flag is called "unsafe"
+ * because it lowers the protection against malicious pages; we only load our own.
+ */
+export function launchBrowser(defaultViewport: Viewport): Promise<Browser> {
+	return puppeteer.launch({
+		headless: true,
+		defaultViewport,
+		args: process.platform === 'linux' ? ['--enable-unsafe-swiftshader'] : [],
+	});
+}
 
 /** The document the example runs in. Throws if the preview is not mounted yet. */
 export async function previewFrame(page: Page): Promise<Frame> {
@@ -94,6 +109,7 @@ async function readPreview(page: Page): Promise<PreviewState | undefined> {
 
 export interface MapRenderedOptions {
 	pollMs?: number;
+	/** Generous by default: without a GPU, as in CI, the terrain example can take a minute. */
 	timeoutMs?: number;
 }
 
@@ -122,7 +138,7 @@ export interface MapRenderedOptions {
 export async function waitForMapRendered(
 	page: Page,
 	tracker: NetworkTracker,
-	{ pollMs = 400, timeoutMs = 30_000 }: MapRenderedOptions = {},
+	{ pollMs = 400, timeoutMs = 90_000 }: MapRenderedOptions = {},
 ): Promise<boolean> {
 	const deadline = Date.now() + timeoutMs;
 	let previous: string | undefined;

@@ -3,9 +3,9 @@ import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import toc from '../playground/toc.ts';
 import server, { url } from './dev.ts';
-import { previewFrame, trackNetwork, waitForMapRendered } from './lib/browser.ts';
+import { launchBrowser, previewFrame, trackNetwork, waitForMapRendered } from './lib/browser.ts';
 import type { ExampleCheck } from './lib/check.ts';
-import puppeteer, { type Browser, type HTTPRequest, type Page } from 'puppeteer';
+import type { Browser, HTTPRequest, Page } from 'puppeteer';
 
 /**
  * Smoke-tests every example: loads its page, waits for the map to finish
@@ -92,7 +92,7 @@ async function checkExample(browser: Browser, slug: string): Promise<string[]> {
 		await page.goto(`${url}/${slug}/?screenshot=1`, { waitUntil: 'domcontentloaded' });
 		await page.waitForSelector('.vp-playground.vp-screenshot', { timeout: TIMEOUT });
 
-		if (!(await waitForMapRendered(page, tracker, { timeoutMs: TIMEOUT }))) {
+		if (!(await waitForMapRendered(page, tracker))) {
 			problems.push('map never finished rendering (canvas stayed blank or kept changing)');
 		} else {
 			problems.push(...(await runCheck(slug, page)));
@@ -130,10 +130,7 @@ async function checkExampleTwice(
 	return { problems: await checkExample(browser, slug), flaked: first };
 }
 
-const browser = await puppeteer.launch({
-	headless: true,
-	defaultViewport: { width: 1200, height: 800, deviceScaleFactor: 1 },
-});
+const browser = await launchBrowser({ width: 1200, height: 800, deviceScaleFactor: 1 });
 
 let failed = false;
 try {
